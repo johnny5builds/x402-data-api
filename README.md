@@ -16,6 +16,14 @@ Metered onchain data for agents. Every paid route answers `402 Payment Required`
 
 `chain` is `solana`, `ethereum`, `bsc` or `base`. EVM refs use `chain:0x…`.
 
+## Response contract (frozen, `tokencheck/v1`)
+
+`verdict` · `score` · `confidence` · `flags[{id,severity,evidence,source}]` · `block` · `checked_at` · `age_seconds` · `stale` · `partial` · `sources_pending` · `sources_ok` · `methodology_version`.
+
+`UNKNOWN` is mandatory whenever an asked source does not answer — a confident wrong verdict costs more trust than an admission. `confidence` is weighted source coverage. `block` is the cache key, not decoration: results are keyed per block, served stale past an age-stratified TTL rather than blocking, and a fresh hit costs one map lookup (no RPC).
+
+Night 1 ships one fail-class source per chain: honeypot.is simulation on EVM, GoPlus mint/freeze authority on Solana. Everything else is pending.
+
 ## Run
 
 ```
@@ -23,7 +31,7 @@ npm install
 PAY_TO_EVM=0x… PAY_TO_SOL=… node server.mjs
 ```
 
-Env: `PAY_TO_EVM` / `PAY_TO_SOL` (receiving addresses), `PORT`, `PUBLIC_URL`, `SOLANA_RPC`, `ETH_RPC`, `BSC_RPC`, `BASE_RPC`, `FACILITATOR_URL`.
+Env: `PAY_TO_EVM` / `PAY_TO_SOL` (receiving addresses), `PORT`, `PUBLIC_URL`, `SOLANA_RPC` (use a real one — the public endpoint adds ~12s of retry ladder), `ETH_RPC`, `BSC_RPC`, `BASE_RPC`, `FACILITATOR_URL`.
 
 ## Networks — read this
 

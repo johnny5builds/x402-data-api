@@ -37,6 +37,35 @@ export const deps = {
   },
 };
 
+
+export const rpcCall = {
+  sol: async (method, params) => {
+    const r = await fetch(SOL_RPC, {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: AbortSignal.timeout(12000),
+    });
+    const j = await r.json();
+    if (j.error) throw new Error(j.error.message);
+    return j;
+  },
+  evm: async (chain, method, params) => {
+    const r = await fetch(EVM_RPC[chain], {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: AbortSignal.timeout(12000),
+    });
+    const j = await r.json();
+    if (j.error) throw new Error(j.error.message);
+    return j.result;
+  },
+};
+
+export async function dexOne(chain, address) {
+  const r = await fetch(`https://api.dexscreener.com/tokens/v1/${DEX_CHAIN[chain]}/${address}`, { signal: AbortSignal.timeout(10000) });
+  if (!r.ok) return null;
+  const pairs = await r.json();
+  return (pairs || []).sort((a, b) => (Number(b.liquidity?.usd) || 0) - (Number(a.liquidity?.usd) || 0))[0] || null;
+}
+
 const ICON = { fail: "✗", warn: "!", pass: "✓", info: "i", unknown: "?" };
 
 export function render(rep) {

@@ -6,6 +6,8 @@ import { ExactEvmScheme } from "@x402/evm/exact/server";
 import { ExactSvmScheme } from "@x402/svm/exact/server";
 import { checkToken } from "./safety.mjs";
 import { deps, render } from "./market.mjs";
+import { check as checkFast } from "./sources.mjs";
+import * as cache from "./cache.mjs";
 
 const PORT = Number(process.env.PORT || 8799);
 const PAY = { evm: process.env.PAY_TO_EVM, sol: process.env.PAY_TO_SOL };
@@ -45,6 +47,30 @@ if (PAY.evm || PAY.sol) {
   app.use(paymentMiddleware(cfg, rs));
 }
 
+
+// block-keyed cache in front of the single-source check: fresh hit serves, stale hit serves + refreshes.
+const running = new Map();
+async function fastCheck(chain, address) {
+  const recent = cache.latestFor(chain, address);
+  if (recent?.fresh) return recent.report;
+  const block = await (await import("./sources.mjs")).blockOf(chain, address);
+  const hit = cache.get(chain, address, block);
+  if (hit?.fresh) return hit.report;
+  if (hit && !running.has(chain + address)) refresh(chain, address, block);
+  if (hit) return hit.report;
+  return refresh(chain, address, block);
+}
+
+async function refresh(chain, address, block) {
+  const k = chain + address;
+  if (running.has(k)) return running.get(k);
+  const p = checkFast(chain, address)
+    .then((rep) => cache.put(chain, address, rep.block ?? block, rep, rep.age_seconds))
+    .finally(() => running.delete(k));
+  running.set(k, p);
+  return p;
+}
+
 // ---- free discovery
 app.get("/health", (_q, s) => s.json({ ok: true, paid: Boolean(PAY.evm || PAY.sol) }));
 
@@ -75,15 +101,13 @@ app.get("/.well-known/agents.json", (_q, s) => s.json({
 // ---- paid handlers
 // free teaser: verdict + score only, so an agent can try before it pays.
 app.get("/preview/token-check/:chain/:address", async (q, s) => {
-  const ref = q.params.chain === "solana" ? q.params.address : `${q.params.chain}:${q.params.address}`;
-  const rep = await checkToken(ref, deps, { minLiquidityUsd: 5000, maxTaxPct: 10, maxTop10Pct: 50 });
-  s.json({ ref, verdict: rep.verdict, score: rep.score, summary: rep.summary, paid_fields: rep.checks.length });
+  const rep = await fastCheck(q.params.chain, q.params.address);
+  s.json({ ref: rep.address, verdict: rep.verdict, score: rep.score, confidence: rep.confidence, partial: rep.partial, flags: rep.flags.length });
 });
 
 app.get("/v1/token-check/:chain/:address", async (q, s) => {
-  const ref = q.params.chain === "solana" ? q.params.address : `${q.params.chain}:${q.params.address}`;
-  const rep = await checkToken(ref, deps, { minLiquidityUsd: 5000, maxTaxPct: 10, maxTop10Pct: 50 });
-  s.json(q.query.text === "1" ? { verdict: rep.verdict, score: rep.score, summary: rep.summary, text: render(rep) } : rep);
+  const rep = await fastCheck(q.params.chain, q.params.address);
+  s.json(rep);
 });
 
 app.get("/v1/risk", async (q, s) => {
