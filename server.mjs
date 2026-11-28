@@ -58,7 +58,7 @@ if (PAY.evm || PAY.sol) {
 const running = new Map();
 const EARLY_MS = Number(process.env.EARLY_PARTIAL_MS || 1200);
 
-async function fastCheck(chain, address, ip = "anon") {
+async function fastCheck(chain, address, ip = "anon", opts = {}) {
   const recent = cache.latestFor(chain, address);
   if (recent?.fresh) return { report: recent.report };
 
@@ -77,6 +77,7 @@ async function fastCheck(chain, address, ip = "anon") {
   const early = emptyReport({ chain, address, block });
   early.sources_ok = chain === "solana" ? ["mint_auth", "freeze_auth"] : ["honeypot"];
   early.sources_pending = [...early.sources_ok];
+  if (opts.wait) return { report: await refresh(chain, address, block, ip) };
   const partial = new Promise((res) => setTimeout(() => res({ report: seal(early) }), EARLY_MS));
   return Promise.race([refresh(chain, address, block, ip).then((report) => ({ report })), partial]);
 }
@@ -143,7 +144,7 @@ const splitRef = (ref) => {
 // ---- paid handlers
 // free teaser: verdict + score only, so an agent can try before it pays.
 app.get("/preview/token-check/:chain/:address", async (q, s) => {
-  const r = await fastCheck(q.params.chain, q.params.address, q.ip);
+  const r = await fastCheck(q.params.chain, q.params.address, q.ip, { wait: true });
   if (r.limited) return s.status(429).json({ error: "cold budget exhausted", retry_after: r.limited.retry_after, queue: r.limited.queue, reason: r.limited.reason });
   const rep = r.report;
   s.json({ ref: rep.address, verdict: rep.verdict, score: rep.score, confidence: rep.confidence, partial: rep.partial, flags: rep.flags.length });
