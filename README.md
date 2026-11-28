@@ -4,6 +4,15 @@ Metered onchain data for agents. Every paid route answers `402 Payment Required`
 
 **Free:** `/`, `/health`, `/.well-known/agents.json`, `/preview/*` (verdict-only teasers).
 
+## Live instance
+
+`https://desktop-ngod2vj.tail76f3df.ts.net:8443`
+
+Free preview (no payment, rate limited): `GET /preview/token-check/{chain}/{address}`
+Paid: `GET /v1/token-check?ref={chain}:{address}` — answers `402` with USDC on Base or Solana.
+
+Discovery for agents: `/.well-known/x402`, `/.well-known/agents.json`, `/openapi.json`.
+
 ## Catalogue
 
 | Route | Price | What you get |

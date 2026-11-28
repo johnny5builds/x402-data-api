@@ -32,6 +32,9 @@ const ROUTES = {
   "GET /v1/risk": { price: "$0.03", desc: "Composite 0-100 risk score from safety + market data, with the reasons ranked." },
   "GET /v1/holders/:chain/:address": { price: "$0.02", desc: "Holder concentration: top wallets, pools and locks excluded, creator bag, holder count." },
   "GET /v1/liquidity/:chain/:address": { price: "$0.015", desc: "Pool depth, buys vs sells, liquidity/market-cap, token age. Honeypot tells." },
+  "GET /v1/token-check": { price: "$0.02", desc: "Scam verdict by ?ref=chain:address (same body as the path form)." },
+  "GET /v1/holders": { price: "$0.02", desc: "Holder concentration by ?ref=chain:address." },
+  "GET /v1/liquidity": { price: "$0.015", desc: "Pool depth and honeypot tells by ?ref=chain:address." },
 };
 
 const accepts = (price, desc) => ({
@@ -132,6 +135,11 @@ app.get("/.well-known/agents.json", (_q, s) => s.json({
   }),
 }));
 
+const splitRef = (ref) => {
+  const i = String(ref || "").indexOf(":");
+  return i === -1 ? ["solana", String(ref || "")] : [ref.slice(0, i), ref.slice(i + 1)];
+};
+
 // ---- paid handlers
 // free teaser: verdict + score only, so an agent can try before it pays.
 app.get("/preview/token-check/:chain/:address", async (q, s) => {
@@ -168,6 +176,30 @@ app.get("/v1/liquidity/:chain/:address", async (q, s) => {
   const rep = await checkToken(ref, deps, { minLiquidityUsd: 0, maxTaxPct: 100, maxTop10Pct: 100 });
   const pick = rep.checks.filter((c) => /liquidity|sells|age|market/i.test(c.label));
   s.json({ ref, liquidity: pick.map(({ label, status, detail, source }) => ({ label, status, detail, source })) });
+});
+
+app.get("/v1/token-check", async (q, s) => {
+  const [chain, address] = splitRef(q.query.ref);
+  if (!address) return s.status(400).json({ error: "ref required, chain:address" });
+  const r = await fastCheck(chain, address, q.ip);
+  if (r.limited) return s.status(429).json({ error: "cold budget exhausted", retry_after: r.limited.retry_after });
+  s.json(r.report);
+});
+
+app.get("/v1/holders", async (q, s) => {
+  const [chain, address] = splitRef(q.query.ref);
+  if (!address) return s.status(400).json({ error: "ref required" });
+  const ref = chain === "solana" ? address : `${chain}:${address}`;
+  const rep = await checkToken(ref, deps, { minLiquidityUsd: 0, maxTaxPct: 100, maxTop10Pct: 100 });
+  s.json({ ref, holders: rep.checks.filter((c) => /holder|creator/i.test(c.label)).map(({ label, status, detail, source }) => ({ label, status, detail, source })) });
+});
+
+app.get("/v1/liquidity", async (q, s) => {
+  const [chain, address] = splitRef(q.query.ref);
+  if (!address) return s.status(400).json({ error: "ref required" });
+  const ref = chain === "solana" ? address : `${chain}:${address}`;
+  const rep = await checkToken(ref, deps, { minLiquidityUsd: 0, maxTaxPct: 100, maxTop10Pct: 100 });
+  s.json({ ref, liquidity: rep.checks.filter((c) => /liquidity|sells|age|market/i.test(c.label)).map(({ label, status, detail, source }) => ({ label, status, detail, source })) });
 });
 
 app.get("/v1/quote", async (q, s) => {
