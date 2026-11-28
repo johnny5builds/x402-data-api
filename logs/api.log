@@ -9,3 +9,5 @@ x402: Route "GET /v1/holders" has an invalid bazaar extension: /input/queryParam
 x402: Route "GET /v1/liquidity" has an invalid bazaar extension: /input/queryParams: must have required property 'ref'
 x402 api on :8800 paid=true
 x402 api on :8800 paid=true
+x402 api on :8800 paid=true
+x402 api on :8800 paid=true
