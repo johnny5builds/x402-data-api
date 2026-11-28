@@ -19,6 +19,8 @@ const PAY = { evm: process.env.PAY_TO_EVM, sol: process.env.PAY_TO_SOL };
 // (Coinbase CDP key) or a funded self-hosted relayer - override with NET_EVM / NET_SOL.
 const TESTNET = { evm: "eip155:84532", sol: "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1" };
 const NET = { evm: process.env.NET_EVM || TESTNET.evm, sol: process.env.NET_SOL || TESTNET.sol };
+// extra EVM rails a buyer may pay on (same payTo, same price)
+const NET_EVM_ALSO = (process.env.NET_EVM_ALSO || "").split(",").map((x) => x.trim()).filter(Boolean);
 const FACILITATOR = process.env.FACILITATOR_URL || "https://x402.org/facilitator";
 
 const app = express();
@@ -99,6 +101,7 @@ const accepts = (price, desc, key) => ({
   description: desc,
   accepts: [
     PAY.evm && { scheme: "exact", price, network: NET.evm, payTo: PAY.evm },
+    ...NET_EVM_ALSO.map((n) => PAY.evm && { scheme: "exact", price, network: n, payTo: PAY.evm }),
     PAY.sol && { scheme: "exact", price, network: NET.sol, payTo: PAY.sol },
   ].filter(Boolean),
   ...(DISCOVERY[key] ? { extensions: DISCOVERY[key] } : {}),
@@ -107,6 +110,7 @@ const accepts = (price, desc, key) => ({
 if (PAY.evm || PAY.sol) {
   const rs = new x402ResourceServer(new HTTPFacilitatorClient({ url: FACILITATOR }));
   if (PAY.evm) rs.register(NET.evm, new ExactEvmScheme());
+  if (PAY.evm) for (const n of NET_EVM_ALSO) rs.register(n, new ExactEvmScheme());
   if (PAY.sol) rs.register(NET.sol, new ExactSvmScheme());
   const cfg = Object.fromEntries(Object.entries(ROUTES).map(([k, v]) => [k, accepts(v.price, v.desc, k)]));
   app.use(paymentMiddleware(cfg, rs));
