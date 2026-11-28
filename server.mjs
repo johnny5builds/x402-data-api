@@ -119,6 +119,7 @@ if (PAY.evm || PAY.sol) {
 
 // block-keyed cache in front of the single-source check: fresh hit serves, stale hit serves + refreshes.
 const running = new Map();
+const enriching = new Map();
 const EARLY_MS = Number(process.env.EARLY_PARTIAL_MS || 1200);
 
 async function fastCheck(chain, address, ip = "anon", opts = {}) {
@@ -140,7 +141,13 @@ async function fastCheck(chain, address, ip = "anon", opts = {}) {
   const early = emptyReport({ chain, address, block });
   early.sources_ok = chain === "solana" ? ["mint_auth", "freeze_auth"] : ["honeypot"];
   early.sources_pending = [...early.sources_ok];
-  if (opts.wait) return { report: await refresh(chain, address, block, ip) };
+  if (opts.wait) {
+    const rep = await refresh(chain, address, block, ip);
+    // a paid call gets the enriched report too, bounded so it never hangs
+    const e = enriching.get(chain + address);
+    if (e) await Promise.race([e.catch(() => {}), new Promise((r) => setTimeout(r, 4500))]);
+    return { report: cache.latestFor(chain, address)?.report ?? rep };
+  }
   const partial = new Promise((res) => setTimeout(() => res({ report: seal(early) }), EARLY_MS));
   return Promise.race([refresh(chain, address, block, ip).then((report) => ({ report })), partial]);
 }
@@ -152,7 +159,11 @@ async function refresh(chain, address, block) {
     .then((rep) => {
       cache.put(chain, address, rep.block ?? block, rep, rep.age_seconds);
       // enrich after the first answer is already on the wire; patches the cached entry
-      enrich(chain, address, rep).then((full) => cache.put(chain, address, full.block ?? block, full, full.age_seconds)).catch(() => {});
+      const e = enrich(chain, address, rep)
+        .then((full) => { cache.put(chain, address, full.block ?? block, full, full.age_seconds); return full; })
+        .catch(() => {})
+        .finally(() => enriching.delete(k));
+      enriching.set(k, e);
       return rep;
     })
     .finally(() => running.delete(k));
@@ -214,7 +225,7 @@ app.get("/preview/token-check/:chain/:address", async (q, s) => {
 });
 
 app.get("/v1/token-check/:chain/:address", async (q, s) => {
-  const r = await fastCheck(q.params.chain, q.params.address, q.ip);
+  const r = await fastCheck(q.params.chain, q.params.address, q.ip, { wait: true });
   if (r.limited) return s.status(429).json({ error: "cold budget exhausted", retry_after: r.limited.retry_after, queue: r.limited.queue, reason: r.limited.reason });
   s.json(r.report);
 });
@@ -245,7 +256,7 @@ app.get("/v1/liquidity/:chain/:address", async (q, s) => {
 app.get("/v1/token-check", async (q, s) => {
   const [chain, address] = splitRef(q.query.ref);
   if (!address) return s.status(400).json({ error: "ref required, chain:address" });
-  const r = await fastCheck(chain, address, q.ip);
+  const r = await fastCheck(chain, address, q.ip, { wait: true });
   if (r.limited) return s.status(429).json({ error: "cold budget exhausted", retry_after: r.limited.retry_after });
   s.json(r.report);
 });
