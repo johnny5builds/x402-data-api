@@ -39,13 +39,16 @@ app.disable("x-powered-by");
 
 // ---- catalogue: price in USD strings, one entry per SKU
 const ROUTES = {
-  "GET /v1/token-check/:chain/:address": { price: "$0.02", desc: "Scam verdict for a token: mint/freeze authority, honeypot sim, taxes, renounce, holders. Solana + EVM." },
-  "GET /v1/approvals": { price: "$0.02", desc: "Outstanding ERC-20 allowances for a wallet with risk verdict and ready-to-send revoke calldata. ?address=0x…" },
-  "GET /v1/decode": { price: "$0.01", desc: "Decode EVM calldata to a plain-English intent: selector, signature, typed args, unlimited-approval flag. ?data=0x…" },
+  "GET /v1/token-check/:chain/:address": { price: "$0.02", desc: "One call, before your agent buys. Returns a SAFE / CAUTION / DANGER verdict for any Solana or EVM token from real on-chain state: mint and freeze authority, a buy+sell honeypot simulation, buy/sell tax, whether the contract is renounced, top-holder concentration and LP lock. Sources fail loudly to UNKNOWN rather than guessing. USDC on Base, Polygon or Solana, no account, no key." },
+  "POST /v1/approvals": { price: "$0.02", desc: "Same scan as the GET form with a JSON body {address} — a stable URL for indexers." },
+  "GET /v1/approvals": { price: "$0.02", desc: "What can drain this wallet? Scans the ERC-20 allowances a wallet has actually granted, flags unlimited approvals to unlabeled spenders, and returns ready-to-send revoke calldata per finding with a CLEAN / ACCEPTABLE / REVOKE_SOME / CRITICAL verdict and its own blind spots named. Polygon." },
+  "POST /v1/decode": { price: "$0.01", desc: "Same decode as the GET form with a JSON body {data} — a stable URL for indexers." },
+  "GET /v1/decode": { price: "$0.01", desc: "Calldata an agent is about to sign, in plain English. Given a 0x blob it returns the matched signature, typed argument values, a one-line intent, and an unlimited-approval flag — the pre-sign check that catches approve(drainer, max)." },
   "GET /v1/quote": { price: "$0.01", desc: "Real swap quote with fees and price impact. ?in=<mint>&out=<mint>&amount=<raw>&chain=solana" },
-  "GET /v1/risk": { price: "$0.03", desc: "Composite 0-100 risk score from safety + market data, with the reasons ranked." },
-  "GET /v1/holders/:chain/:address": { price: "$0.02", desc: "Holder concentration: top wallets, pools and locks excluded, creator bag, holder count." },
-  "GET /v1/liquidity/:chain/:address": { price: "$0.015", desc: "Pool depth, buys vs sells, liquidity/market-cap, token age. Honeypot tells." },
+  "GET /v1/risk/:chain/:address": { price: "$0.03", desc: "Composite risk score by path (same payload as the ?ref= form), e.g. /v1/risk/solana/<mint>." },
+  "GET /v1/risk": { price: "$0.03", desc: "A single risk number plus the receipts. Composes the safety and market reads into a 0-100 score with every contributing reason ranked and attributed, so an agent can gate a trade on one threshold without parsing five payloads." },
+  "GET /v1/holders/:chain/:address": { price: "$0.02", desc: "Who actually holds this token once you remove the noise. Returns the top holders with pools, lockers and burn addresses excluded, the creator bag, and the real holder count, so an agent can judge distribution without trusting a single concentration number." },
+  "GET /v1/liquidity/:chain/:address": { price: "$0.015", desc: "Is there enough exit liquidity to get out? Returns pool depth, recent buys versus sells, liquidity divided by market cap, and token age — the numbers that separate a tradable pool from a one-way door." },
   "GET /v1/token-check": { price: "$0.02", desc: "Scam verdict by ?ref=chain:address (same body as the path form)." },
   "GET /v1/holders": { price: "$0.02", desc: "Holder concentration by ?ref=chain:address." },
   "GET /v1/liquidity": { price: "$0.015", desc: "Pool depth and honeypot tells by ?ref=chain:address." },
@@ -268,6 +271,18 @@ app.get("/v1/token-check/:chain/:address", async (q, s) => {
   s.json(r.report);
 });
 
+async function riskBody(ref) {
+  const rep = await checkToken(ref, deps, { minLiquidityUsd: 5000, maxTaxPct: 10, maxTop10Pct: 50 });
+  const reasons = rep.checks.filter((c) => c.status !== "pass" && c.status !== "info").map((c) => ({ label: c.label, detail: c.detail, source: c.source }));
+  return { ref, risk: rep.score == null ? 50 : Math.max(0, Math.min(100, 100 - rep.score)), verdict: rep.verdict, reasons, summary: rep.summary };
+}
+
+app.get("/v1/risk/:chain/:address", async (q, s) => {
+  const { chain, address } = q.params;
+  const ref = chain === "solana" ? address : `${chain}:${address}`;
+  s.json(await riskBody(ref));
+});
+
 app.get("/v1/risk", async (q, s) => {
   const ref = q.query.ref || "";
   if (!ref) return s.status(400).json({ error: "ref required, e.g. solana:<mint>" });
@@ -315,6 +330,13 @@ app.get("/v1/liquidity", async (q, s) => {
   s.json({ ref, liquidity: rep.checks.filter((c) => /liquidity|sells|age|market/i.test(c.label)).map(({ label, status, detail, source }) => ({ label, status, detail, source })) });
 });
 
+app.post("/v1/approvals", async (q, s) => {
+  const address = String(q.body?.address || "").trim();
+  if (!/^0x[0-9a-fA-F]{40}$/.test(address)) return s.status(400).json({ error: "body.address (0x + 40 hex) required" });
+  try { s.json(await scan(address, String(q.body?.spenders || "").split(",").filter(Boolean).slice(0, 200))); }
+  catch (e) { s.status(503).json({ error: "scan failed upstream", detail: String(e.message).slice(0, 120) }); }
+});
+
 app.get("/v1/approvals", async (q, s) => {
   const address = String(q.query.address || "").trim();
   if (!/^0x[0-9a-fA-F]{40}$/.test(address)) return s.status(400).json({ error: "address (0x + 40 hex) required" });
@@ -324,6 +346,14 @@ app.get("/v1/approvals", async (q, s) => {
   } catch (e) {
     s.status(503).json({ error: "scan failed upstream", detail: String(e.message).slice(0, 120) });
   }
+});
+
+app.post("/v1/decode", async (q, s) => {
+  const data = String(q.body?.data || "");
+  if (!data) return s.status(400).json({ error: "body.data (0x-hex calldata) required" });
+  if (data.length > 20000) return s.status(413).json({ error: "data too long" });
+  const out = await explain(data);
+  s.json({ contract: q.body?.to || null, contract_name: null, ...out, decoded_by: "4byte-registry", schema: "decode/v1" });
 });
 
 app.get("/v1/decode", async (q, s) => {
