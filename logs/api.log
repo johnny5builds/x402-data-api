@@ -121,3 +121,13 @@ x402 api on :8800 paid=true
 x402 api on :8800 paid=true
 [x402] extension responses: {}
 [x402] extension responses: {}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+x402 api on :8800 paid=true
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[warm] 200 10860ms /v1/token-check/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 4335ms /v1/approvals?address=0x4c4A393aD2194285154bFCF8348c28941CA690DD

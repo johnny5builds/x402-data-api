@@ -15,6 +15,7 @@ import { declareDiscoveryExtension } from "@x402/extensions/bazaar";
 import { createAuthHeaders } from "./cdp-auth.mjs";
 import { explain } from "./decode.mjs";
 import { scan } from "./approvals.mjs";
+import { warm } from "./warm.mjs";
 
 const PORT = Number(process.env.PORT || 8799);
 const PAY = { evm: process.env.PAY_TO_EVM, sol: process.env.PAY_TO_SOL };
@@ -386,5 +387,12 @@ app.get("/v1/quote", async (q, s) => {
   }
   s.status(502).json({ error: "quote unavailable", detail: last, retry: true });
 });
+
+// keep bazaar listings warm: silence decays search ranking (30-day call + payer counts)
+const WARM_MIN = Number(process.env.WARM_MINUTES || 720);
+if (WARM_MIN > 0) {
+  setTimeout(() => warm().then((r) => console.log("[warm]", r.join(" | "))).catch((e) => console.log("[warm] err", e.message)), 60_000);
+  setInterval(() => warm().then((r) => console.log("[warm]", r.join(" | "))).catch((e) => console.log("[warm] err", e.message)), WARM_MIN * 60_000);
+}
 
 app.listen(PORT, () => console.log(`x402 api on :${PORT} paid=${Boolean(PAY.evm || PAY.sol)}`));
