@@ -16,6 +16,7 @@ import { createAuthHeaders } from "./cdp-auth.mjs";
 import { explain } from "./decode.mjs";
 import { scan } from "./approvals.mjs";
 import { warm } from "./warm.mjs";
+import { renderReport } from "./report.mjs";
 
 const PORT = Number(process.env.PORT || 8799);
 const PAY = { evm: process.env.PAY_TO_EVM, sol: process.env.PAY_TO_SOL };
@@ -259,6 +260,13 @@ const splitRef = (ref) => {
 
 // ---- paid handlers
 // free teaser: verdict + score only, so an agent can try before it pays.
+app.get("/report/token-check/:chain/:address", async (q, s) => {
+  const r = await fastCheck(q.params.chain, q.params.address, q.ip, { wait: true });
+  if (r.limited) return s.status(429).type("text/plain").send(`cold budget exhausted — retry in ${r.limited.retry_after}s`);
+  const paid = `${process.env.PUBLIC_URL || ""}/v1/token-check/${q.params.chain}/${q.params.address}`;
+  s.type("html").send(renderReport(r.report, paid));
+});
+
 app.get("/preview/token-check/:chain/:address", async (q, s) => {
   const r = await fastCheck(q.params.chain, q.params.address, q.ip, { wait: true });
   if (r.limited) return s.status(429).json({ error: "cold budget exhausted", retry_after: r.limited.retry_after, queue: r.limited.queue, reason: r.limited.reason });
@@ -389,7 +397,7 @@ app.get("/v1/quote", async (q, s) => {
 });
 
 // keep bazaar listings warm: silence decays search ranking (30-day call + payer counts)
-const WARM_MIN = Number(process.env.WARM_MINUTES || 720);
+const WARM_MIN = Number(process.env.WARM_MINUTES || 60);
 if (WARM_MIN > 0) {
   setTimeout(() => warm().then((r) => console.log("[warm]", r.join(" | "))).catch((e) => console.log("[warm] err", e.message)), 60_000);
   setInterval(() => warm().then((r) => console.log("[warm]", r.join(" | "))).catch((e) => console.log("[warm] err", e.message)), WARM_MIN * 60_000);
