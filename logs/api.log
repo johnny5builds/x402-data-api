@@ -17,3 +17,14 @@ x402 api on :8800 paid=true
 x402 api on :8800 paid=true
 [x402] extension responses: {"bazaar":{"status":"rejected","rejectedReason":"resource_host_ephemeral"}}
 [x402] extension responses: {"bazaar":{"status":"rejected","rejectedReason":"resource_host_ephemeral"}}
+x402 api on :8800 paid=true
+[x402] extension responses: {"bazaar":{"status":"rejected","rejectedReason":"resource_host_ephemeral"}}
+[x402] extension responses: {"bazaar":{"status":"rejected","rejectedReason":"resource_host_ephemeral"}}
+[x402] extension responses: {"bazaar":{"status":"rejected","rejectedReason":"resource_host_ephemeral"}}
+[x402] extension responses: {"bazaar":{"status":"rejected","rejectedReason":"resource_host_ephemeral"}}
+x402 api on :8800 paid=true
+[x402] extension responses: {"bazaar":{"status":"rejected","rejectedReason":"resource_host_ephemeral"}}
+[x402] extension responses: {"bazaar":{"status":"rejected","rejectedReason":"resource_host_ephemeral"}}
+x402 api on :8800 paid=true
+[x402] extension responses: {"bazaar":{"status":"rejected","rejectedReason":"resource_host_ephemeral"}}
+[x402] extension responses: {"bazaar":{"status":"rejected","rejectedReason":"resource_host_ephemeral"}}

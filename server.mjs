@@ -145,7 +145,7 @@ async function fastCheck(chain, address, ip = "anon", opts = {}) {
     const rep = await refresh(chain, address, block, ip);
     // a paid call gets the enriched report too, bounded so it never hangs
     const e = enriching.get(chain + address);
-    if (e) await Promise.race([e.catch(() => {}), new Promise((r) => setTimeout(r, 4500))]);
+    if (e) await Promise.race([e.catch(() => {}), new Promise((r) => setTimeout(r, 2500))]);
     return { report: cache.latestFor(chain, address)?.report ?? rep };
   }
   const partial = new Promise((res) => setTimeout(() => res({ report: seal(early) }), EARLY_MS));

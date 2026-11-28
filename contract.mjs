@@ -34,7 +34,9 @@ export function verdictOf(rep) {
   const fails = rep.flags.filter((f) => f.severity === "fail").length;
   const warns = rep.flags.filter((f) => f.severity === "warn").length;
   const answered = new Set(rep.flags.filter((f) => f.severity !== "unknown").map((f) => f.id));
-  const asked = rep.sources_ok.filter((id) => FAIL_CLASS.includes(id));
+  // secondary sources enrich a report; only a fail-class source that stayed silent can force UNKNOWN
+  const SECONDARY = new Set(["holders", "liquidity", "sourcify"]);
+  const asked = rep.sources_ok.filter((id) => FAIL_CLASS.includes(id) && !SECONDARY.has(id));
   const unanswered = asked.filter((id) => !answered.has(id));
 
   if (fails) return { verdict: "DANGER", score: Math.max(0, 55 - (fails - 1) * 15), unanswered };

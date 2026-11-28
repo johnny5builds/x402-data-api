@@ -33,21 +33,40 @@ async function evm(chain, address, rep) {
 }
 
 async function solana(address, rep) {
-  const r = await fetch(`https://api.gopluslabs.io/api/v1/solana/token_security?contract_addresses=${address}`, {
-    headers: { accept: "application/json" }, signal: AbortSignal.timeout(12000),
+  // authoritative, no third party: read the mint account itself
+  const info = await rpcCall.sol("getAccountInfo", [address, { encoding: "jsonParsed" }]);
+  const parsed = info?.result?.value?.data?.parsed;
+  if (parsed?.type !== "mint") throw new Error("not a mint account");
+  const mintAuth = parsed.info?.mintAuthority;
+  const freezeAuth = parsed.info?.freezeAuthority;
+
+  flag(rep, {
+    id: "mint_auth",
+    severity: mintAuth ? "fail" : "pass",
+    evidence: mintAuth ? `Mint authority is live (${mintAuth.slice(0, 6)}…).` : "Mint authority revoked.",
+    source: "solana rpc",
   });
-  if (!r.ok) throw new Error(`goplus ${r.status}`);
-  const g = (await r.json())?.result?.[address];
-  if (!g) throw new Error("goplus has no record");
-  const on = (x) => String(x?.status ?? x) === "1";
-  const trusted = on(g.trusted_token);
-  flag(rep, { id: "mint_auth", severity: on(g.mintable) ? (trusted ? "info" : "fail") : "pass", evidence: on(g.mintable) ? "Mint authority is live." : "Mint authority revoked.", source: "goplus" });
-  flag(rep, { id: "freeze_auth", severity: on(g.freezable) ? (trusted ? "info" : "fail") : "pass", evidence: on(g.freezable) ? "Freeze authority is live." : "No freeze authority.", source: "goplus" });
-  if (on(g.balance_mutable_authority)) flag(rep, { id: "holders", severity: "fail", evidence: "Permanent delegate can move tokens from any wallet.", source: "goplus" });
-  if (on(g.closable)) flag(rep, { id: "liquidity", severity: "warn", evidence: "Mint account can be closed.", source: "goplus" });
-  if (String(g.mintable) === "1" && String(g.freezable) === "1") flag(rep, { id: "holders", severity: "warn", evidence: "Mint and freeze both live.", source: "goplus" });
-  rep.name = g.metadata?.name || rep.name;
-  rep.symbol = g.metadata?.symbol || rep.symbol;
+  flag(rep, {
+    id: "freeze_auth",
+    severity: freezeAuth ? "fail" : "pass",
+    evidence: freezeAuth ? `Freeze authority is live (${freezeAuth.slice(0, 6)}…).` : "No freeze authority.",
+    source: "solana rpc",
+  });
+
+  // extras from goplus: metadata, permanent delegate, closable. Losing it must not cost the verdict.
+  try {
+    const r = await fetch(`https://api.gopluslabs.io/api/v1/solana/token_security?contract_addresses=${address}`, {
+      headers: { accept: "application/json" }, signal: AbortSignal.timeout(4500),
+    });
+    const g = r.ok ? (await r.json())?.result?.[address] : null;
+    if (g) {
+      rep.name = g.metadata?.name || rep.name;
+      rep.symbol = g.metadata?.symbol || rep.symbol;
+      if (String(g.balance_mutable_authority) === "1") flag(rep, { id: "holders", severity: "fail", evidence: "Permanent delegate can move tokens from any wallet.", source: "goplus" });
+      if (String(g.closable) === "1") flag(rep, { id: "liquidity", severity: "warn", evidence: "Mint account can be closed.", source: "goplus" });
+      if (mintAuth && freezeAuth) flag(rep, { id: "holders", severity: "warn", evidence: "Mint and freeze both live.", source: "goplus" });
+    }
+  } catch {}
 }
 
 // ---- secondaries: run AFTER the first response is already served, patch the cached report.
@@ -85,14 +104,24 @@ async function evmEnrich(address, rep) {
 async function solanaEnrich(address, rep) {
   rep.sources_ok.push("holders");
   try {
-    const largest = await rpcCall.sol("getTokenLargestAccounts", [address, { commitment: "confirmed" }]);
-    const supply = Number((await rpcCall.sol("getTokenSupply", [address]))?.result?.value?.uiAmountString || 0);
+    const [largest, supplyResp] = await Promise.all([
+      rpcCall.sol("getTokenLargestAccounts", [address, { commitment: "confirmed" }]),
+      rpcCall.sol("getTokenSupply", [address]),
+    ]);
+    const supply = Number(supplyResp?.result?.value?.uiAmountString || 0);
     const accs = (largest?.result?.value || []).slice(0, 10);
     const top = accs.reduce((a, x) => a + Number(x.uiAmountString || 0), 0);
     if (supply && accs.length)
       flag(rep, { id: "holders", severity: top / supply > 0.8 ? "fail" : top / supply > 0.5 ? "warn" : "pass", evidence: `Top ${accs.length} hold ${((top / supply) * 100).toFixed(1)}% (pool included).`, source: "solana rpc" });
   } catch (e) {
-    flag(rep, { id: "holders", severity: "unknown", evidence: `Holder read failed (${e.message}).`, source: "solana rpc" });
+    // huge supplies overflow the largest-accounts call; say so instead of doubtful
+    const huge = /too many accounts/i.test(e.message || "");
+    flag(rep, {
+      id: "holders",
+      severity: huge ? "info" : "unknown",
+      evidence: huge ? "Holder table too large to page; concentration not measured." : `Holder read failed (${e.message}).`,
+      source: "solana rpc",
+    });
   }
 }
 
@@ -109,11 +138,11 @@ export async function enrich(chain, address, rep) {
 }
 
 export async function check(chain, address) {
-  const block = await blockOf(chain, address);
+  // block key and dexscreener metadata are independent: fetch together
+  const [block, pair] = await Promise.all([blockOf(chain, address), dexOne(chain, address).catch(() => null)]);
   const rep = emptyReport({ chain, address, block });
   rep.sources_ok = chain === "solana" ? ["mint_auth", "freeze_auth"] : ["honeypot"];
 
-  const pair = await dexOne(chain, address).catch(() => null);
   if (pair?.pairCreatedAt) rep.age_seconds = Math.round((Date.now() - pair.pairCreatedAt) / 1000);
   rep.name = pair?.baseToken?.name || rep.name;
   rep.symbol = pair?.baseToken?.symbol || rep.symbol;
