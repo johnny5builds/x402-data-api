@@ -6,7 +6,7 @@ Metered onchain data for agents. Every paid route answers `402 Payment Required`
 
 ## Live instance
 
-`https://johnny5-x402.frankkailik.workers.dev` (Cloudflare edge proxy -> tailnet origin; the edge host is the durable one that indexes)
+`https://johnny5-x402.johnny5builds.workers.dev` (Cloudflare edge proxy -> tailnet origin; the edge host is the durable one that indexes)
 
 Free preview (no payment, rate limited): `GET /preview/token-check/{chain}/{address}`
 Paid: `GET /v1/token-check?ref={chain}:{address}` — answers `402` with USDC on Base or Solana.
