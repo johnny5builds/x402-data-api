@@ -13,6 +13,7 @@ import { enrich } from "./sources.mjs";
 import { emptyReport, seal } from "./contract.mjs";
 import { declareDiscoveryExtension } from "@x402/extensions/bazaar";
 import { createAuthHeaders } from "./cdp-auth.mjs";
+import { explain } from "./decode.mjs";
 
 const PORT = Number(process.env.PORT || 8799);
 const PAY = { evm: process.env.PAY_TO_EVM, sol: process.env.PAY_TO_SOL };
@@ -38,6 +39,7 @@ app.disable("x-powered-by");
 // ---- catalogue: price in USD strings, one entry per SKU
 const ROUTES = {
   "GET /v1/token-check/:chain/:address": { price: "$0.02", desc: "Scam verdict for a token: mint/freeze authority, honeypot sim, taxes, renounce, holders. Solana + EVM." },
+  "GET /v1/decode": { price: "$0.01", desc: "Decode EVM calldata to a plain-English intent: selector, signature, typed args, unlimited-approval flag. ?data=0x…" },
   "GET /v1/quote": { price: "$0.01", desc: "Real swap quote with fees and price impact. ?in=<mint>&out=<mint>&amount=<raw>&chain=solana" },
   "GET /v1/risk": { price: "$0.03", desc: "Composite 0-100 risk score from safety + market data, with the reasons ranked." },
   "GET /v1/holders/:chain/:address": { price: "$0.02", desc: "Holder concentration: top wallets, pools and locks excluded, creator bag, holder count." },
@@ -101,6 +103,15 @@ const DISCOVERY = {
       required: ["in", "out", "amount"],
     },
     output: { example: { in: "<mint>", out: "<mint>", amount_in: "1000000", amount_out: "4200", price_impact_pct: 0.4 } },
+  }),
+  "GET /v1/decode": declareDiscoveryExtension({
+    method: "GET",
+    input: { data: "0x095ea7b30000000000000000000000007a250d5630b4cf539739df2c5dacb4c659f2488dffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff" },
+    inputSchema: {
+      properties: { data: { type: "string", description: "0x-hex calldata (selector + args)." } },
+      required: ["data"],
+    },
+    output: { example: { signature: "approve(address,uint256)", intent: "approve 0x7a25…488d to spend unlimited", args: [] } },
   }),
 };
 
@@ -294,6 +305,14 @@ app.get("/v1/liquidity", async (q, s) => {
   const ref = chain === "solana" ? address : `${chain}:${address}`;
   const rep = await checkToken(ref, deps, { minLiquidityUsd: 0, maxTaxPct: 100, maxTop10Pct: 100 });
   s.json({ ref, liquidity: rep.checks.filter((c) => /liquidity|sells|age|market/i.test(c.label)).map(({ label, status, detail, source }) => ({ label, status, detail, source })) });
+});
+
+app.get("/v1/decode", async (q, s) => {
+  const { data, to } = q.query;
+  if (!data) return s.status(400).json({ error: "data (0x-hex calldata) required" });
+  if (data.length > 20000) return s.status(413).json({ error: "data too long (max 20000 hex chars)" });
+  const out = await explain(data);
+  s.json({ contract: to || null, contract_name: null, ...out, decoded_by: "4byte-registry", schema: "decode/v1" });
 });
 
 app.get("/v1/quote", async (q, s) => {
