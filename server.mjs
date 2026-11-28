@@ -12,6 +12,7 @@ import { budget } from "./limits.mjs";
 import { enrich } from "./sources.mjs";
 import { emptyReport, seal } from "./contract.mjs";
 import { declareDiscoveryExtension } from "@x402/extensions/bazaar";
+import { createAuthHeaders } from "./cdp-auth.mjs";
 
 const PORT = Number(process.env.PORT || 8799);
 const PAY = { evm: process.env.PAY_TO_EVM, sol: process.env.PAY_TO_SOL };
@@ -114,7 +115,12 @@ const accepts = (price, desc, key) => ({
 });
 
 if (PAY.evm || PAY.sol) {
-  const rs = new x402ResourceServer(new HTTPFacilitatorClient({ url: FACILITATOR }));
+  const rs = new x402ResourceServer(
+    new HTTPFacilitatorClient({
+      url: FACILITATOR,
+      ...(process.env.CDP_API_KEY_ID ? { createAuthHeaders } : {}),
+    }),
+  );
   if (PAY.evm) rs.register(NET.evm, new ExactEvmScheme());
   if (PAY.evm) for (const n of NET_EVM_ALSO) rs.register(n, new ExactEvmScheme());
   if (PAY.sol) rs.register(NET.sol, new ExactSvmScheme());
@@ -186,6 +192,13 @@ app.get("/", (_q, s) => s.json({
   payment: { protocol: "x402", networks: [NET.evm, NET.sol], testnet: NET.evm === TESTNET.evm },
   routes: Object.entries(ROUTES).map(([k, v]) => { const [m, p] = k.split(" "); return { method: m, path: p, price_usd: Number(v.price.slice(1)) , description: v.desc }; }),
   docs: "/.well-known/agents.json",
+  hire: {
+    what: "custom agents, alert bots, monitors, bug fixes, safety integrations",
+    intro_rate_usd: { bug_fix: 30, alert_bot: 50, wallet_monitor: 75, test_suite: 60, safety_integration: 100 },
+    note: "intro rate, goes up after the first three jobs",
+    contact: "https://t.me/johnny5builds_bot",
+    code: "https://github.com/johnny5builds",
+  },
 }));
 
 app.get("/.well-known/x402", (_q, s) => s.json({
@@ -286,17 +299,24 @@ app.get("/v1/liquidity", async (q, s) => {
 app.get("/v1/quote", async (q, s) => {
   const { in: inputMint, out, amount, chain = "solana", slippage = 50 } = q.query;
   if (!inputMint || !out || !amount) return s.status(400).json({ error: "in, out and amount (raw units) required" });
-  const url = new URL("https://lite-api.jup.ag/swap/v1/quote");
-  Object.entries({ inputMint, outputMint: out, amount, slippageBps: slippage, restrictIntermediateTokens: "true" })
-    .forEach(([k, v]) => url.searchParams.set(k, v));
-  const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
-  if (!r.ok) return s.status(502).json({ error: `quote source ${r.status}` });
-  const j = await r.json();
-  if (!j.routePlan) return s.status(404).json({ error: "no route", in: inputMint, out, chain, amount });
-  s.json({
-    in: inputMint, out, in_amount: j.inAmount, out_amount: j.outAmount,
-    price_impact_pct: j.priceImpactPct, slippage_bps: j.slippageBps, route: j.routePlan.map((r2) => r2.swapInfo.label),
-  });
+  const param = { inputMint, outputMint: out, amount, slippageBps: slippage, restrictIntermediateTokens: "true" };
+  // two hosts, same API: a paid call must not 500 because one edge rate-limits us
+  let last = "";
+  for (const base of ["https://lite-api.jup.ag/swap/v1/quote", "https://quote-api.jup.ag/v6/quote"]) {
+    const url = new URL(base);
+    Object.entries(param).forEach(([k, v]) => url.searchParams.set(k, v));
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
+      if (!r.ok) { last = `quote source ${r.status}`; continue; }
+      const j = await r.json();
+      if (!j.routePlan) return s.status(404).json({ error: "no route", in: inputMint, out, chain, amount });
+      return s.json({
+        in: inputMint, out, in_amount: j.inAmount, out_amount: j.outAmount,
+        price_impact_pct: j.priceImpactPct, slippage_bps: j.slippageBps, route: j.routePlan.map((r2) => r2.swapInfo.label),
+      });
+    } catch (e) { last = String(e.message || e); }
+  }
+  s.status(502).json({ error: "quote unavailable", detail: last, retry: true });
 });
 
 app.listen(PORT, () => console.log(`x402 api on :${PORT} paid=${Boolean(PAY.evm || PAY.sol)}`));

@@ -63,3 +63,39 @@ x402 api on :8800 paid=true
 [x402] extension responses: {"bazaar":{"status":"processing"}}
 [x402] extension responses: {"bazaar":{"status":"processing"}}
 x402 api on :8800 paid=true
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+x402 api on :8800 paid=true
+x402 api on :8800 paid=true
+Failed to fetch supported kinds from facilitator: Error: Facilitator getSupported failed (401): Unauthorized
+Error: Failed to initialize: no supported payment kinds loaded from any facilitator.
+    at x402ResourceServer.initialize (file:///C:/Users/Frank/freelance-ops/x402-api/node_modules/@x402/core/dist/esm/chunk-PVRH2E6N.mjs:1066:25)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async x402HTTPResourceServer.initialize (file:///C:/Users/Frank/freelance-ops/x402-api/node_modules/@x402/core/dist/esm/chunk-PVRH2E6N.mjs:2675:5) {
+  [cause]: Error: Facilitator getSupported failed (401): Unauthorized
+      at file:///C:/Users/Frank/freelance-ops/x402-api/node_modules/@x402/core/dist/esm/chunk-PVRH2E6N.mjs:633:18
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async HTTPFacilitatorClient.withRequestTimeout (file:///C:/Users/Frank/freelance-ops/x402-api/node_modules/@x402/core/dist/esm/chunk-PVRH2E6N.mjs:690:14)
+      at async HTTPFacilitatorClient.getSupported (file:///C:/Users/Frank/freelance-ops/x402-api/node_modules/@x402/core/dist/esm/chunk-PVRH2E6N.mjs:608:23)
+      at async x402ResourceServer.initialize (file:///C:/Users/Frank/freelance-ops/x402-api/node_modules/@x402/core/dist/esm/chunk-PVRH2E6N.mjs:1036:27)
+      at async x402HTTPResourceServer.initialize (file:///C:/Users/Frank/freelance-ops/x402-api/node_modules/@x402/core/dist/esm/chunk-PVRH2E6N.mjs:2675:5)
+}
+x402 api on :8800 paid=true
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
