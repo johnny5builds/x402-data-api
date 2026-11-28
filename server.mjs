@@ -8,6 +8,9 @@ import { checkToken } from "./safety.mjs";
 import { deps, render } from "./market.mjs";
 import { check as checkFast } from "./sources.mjs";
 import * as cache from "./cache.mjs";
+import { budget } from "./limits.mjs";
+import { enrich } from "./sources.mjs";
+import { emptyReport, seal } from "./contract.mjs";
 
 const PORT = Number(process.env.PORT || 8799);
 const PAY = { evm: process.env.PAY_TO_EVM, sol: process.env.PAY_TO_SOL };
@@ -50,29 +53,48 @@ if (PAY.evm || PAY.sol) {
 
 // block-keyed cache in front of the single-source check: fresh hit serves, stale hit serves + refreshes.
 const running = new Map();
-async function fastCheck(chain, address) {
+const EARLY_MS = Number(process.env.EARLY_PARTIAL_MS || 1200);
+
+async function fastCheck(chain, address, ip = "anon") {
   const recent = cache.latestFor(chain, address);
-  if (recent?.fresh) return recent.report;
+  if (recent?.fresh) return { report: recent.report };
+
+  // cold work: spend budget, then race the scan against the early-partial clock
+  const slot = budget.take(ip);
+  if (!slot.ok) {
+    const stale = cache.latestFor(chain, address);
+    if (stale) return { report: { ...stale.report, stale: true, partial: true } };
+    return { limited: slot };
+  }
   const block = await (await import("./sources.mjs")).blockOf(chain, address);
   const hit = cache.get(chain, address, block);
-  if (hit?.fresh) return hit.report;
-  if (hit && !running.has(chain + address)) refresh(chain, address, block);
-  if (hit) return hit.report;
-  return refresh(chain, address, block);
+  if (hit?.fresh) return { report: hit.report };
+  if (hit) { if (!running.has(chain + address)) refresh(chain, address, block); return { report: hit.report }; }
+
+  const early = emptyReport({ chain, address, block });
+  early.sources_ok = chain === "solana" ? ["mint_auth", "freeze_auth"] : ["honeypot"];
+  early.sources_pending = [...early.sources_ok];
+  const partial = new Promise((res) => setTimeout(() => res({ report: seal(early) }), EARLY_MS));
+  return Promise.race([refresh(chain, address, block, ip).then((report) => ({ report })), partial]);
 }
 
 async function refresh(chain, address, block) {
   const k = chain + address;
   if (running.has(k)) return running.get(k);
   const p = checkFast(chain, address)
-    .then((rep) => cache.put(chain, address, rep.block ?? block, rep, rep.age_seconds))
+    .then((rep) => {
+      cache.put(chain, address, rep.block ?? block, rep, rep.age_seconds);
+      // enrich after the first answer is already on the wire; patches the cached entry
+      enrich(chain, address, rep).then((full) => cache.put(chain, address, full.block ?? block, full, full.age_seconds)).catch(() => {});
+      return rep;
+    })
     .finally(() => running.delete(k));
   running.set(k, p);
   return p;
 }
 
 // ---- free discovery
-app.get("/health", (_q, s) => s.json({ ok: true, paid: Boolean(PAY.evm || PAY.sol) }));
+app.get("/health", (_q, s) => s.json({ ok: true, paid: Boolean(PAY.evm || PAY.sol), budget: budget.used(), cache: cache.size() }));
 
 app.get("/", (_q, s) => s.json({
   name: "johnny5builds data",
@@ -80,6 +102,18 @@ app.get("/", (_q, s) => s.json({
   payment: { protocol: "x402", networks: [NET.evm, NET.sol], testnet: NET.evm === TESTNET.evm },
   routes: Object.entries(ROUTES).map(([k, v]) => { const [m, p] = k.split(" "); return { method: m, path: p, price_usd: Number(v.price.slice(1)) , description: v.desc }; }),
   docs: "/.well-known/agents.json",
+}));
+
+app.get("/.well-known/x402", (_q, s) => s.json({
+  x402Version: 2,
+  name: "johnny5builds data",
+  description: "Token safety, risk and quotes for trading agents.",
+  networks: [NET.evm, NET.sol],
+  facilitator: FACILITATOR,
+  resources: Object.entries(ROUTES).map(([k, v]) => {
+    const [method, path] = k.split(" ");
+    return { method, path, price_usd: Number(v.price.slice(1)), description: v.desc };
+  }),
 }));
 
 app.get("/.well-known/agents.json", (_q, s) => s.json({
@@ -101,13 +135,16 @@ app.get("/.well-known/agents.json", (_q, s) => s.json({
 // ---- paid handlers
 // free teaser: verdict + score only, so an agent can try before it pays.
 app.get("/preview/token-check/:chain/:address", async (q, s) => {
-  const rep = await fastCheck(q.params.chain, q.params.address);
+  const r = await fastCheck(q.params.chain, q.params.address, q.ip);
+  if (r.limited) return s.status(429).json({ error: "cold budget exhausted", retry_after: r.limited.retry_after, queue: r.limited.queue, reason: r.limited.reason });
+  const rep = r.report;
   s.json({ ref: rep.address, verdict: rep.verdict, score: rep.score, confidence: rep.confidence, partial: rep.partial, flags: rep.flags.length });
 });
 
 app.get("/v1/token-check/:chain/:address", async (q, s) => {
-  const rep = await fastCheck(q.params.chain, q.params.address);
-  s.json(rep);
+  const r = await fastCheck(q.params.chain, q.params.address, q.ip);
+  if (r.limited) return s.status(429).json({ error: "cold budget exhausted", retry_after: r.limited.retry_after, queue: r.limited.queue, reason: r.limited.reason });
+  s.json(r.report);
 });
 
 app.get("/v1/risk", async (q, s) => {

@@ -1,6 +1,7 @@
 // Night-1 source layer: exactly one fail-class source per chain, plus the block and token age.
 // EVM -> honeypot.is (real buy+sell simulation). Solana -> GoPlus mint/freeze authority.
 import { emptyReport, flag, seal, confidence, FAIL_CLASS } from "./contract.mjs";
+import { scanSource } from "./safety.mjs";
 import { rpcCall, dexOne } from "./market.mjs";
 
 const HP = { base: "8453", ethereum: "1", bsc: "56" };
@@ -47,6 +48,64 @@ async function solana(address, rep) {
   if (String(g.mintable) === "1" && String(g.freezable) === "1") flag(rep, { id: "holders", severity: "warn", evidence: "Mint and freeze both live.", source: "goplus" });
   rep.name = g.metadata?.name || rep.name;
   rep.symbol = g.metadata?.symbol || rep.symbol;
+}
+
+// ---- secondaries: run AFTER the first response is already served, patch the cached report.
+async function evmEnrich(address, rep) {
+  const cid = HP[rep.chain];
+  const [gp, src] = await Promise.allSettled([
+    fetch(`https://api.gopluslabs.io/api/v1/token_security/${cid}?contract_addresses=${address}`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(12000) }).then((r) => (r.ok ? r.json() : null)),
+    fetch(`https://sourcify.dev/server/v2/contract/${cid}/${address}?fields=sources`, { signal: AbortSignal.timeout(12000) }).then((r) => (r.ok ? r.json() : { notVerified: true })),
+  ]);
+  const g = gp.status === "fulfilled" ? gp.value?.result?.[address.toLowerCase()] : null;
+  if (g) {
+    rep.sources_ok.push("holders", "liquidity");
+    const holders = g.holders || [];
+    const top10 = holders.slice(0, 10).reduce((a, h) => a + Number(h.percent || 0), 0);
+    if (holders.length) flag(rep, { id: "holders", severity: top10 > 0.8 ? "fail" : top10 > 0.5 ? "warn" : "pass", evidence: `Top 10 hold ${(top10 * 100).toFixed(1)}%.`, source: "goplus" });
+    if (g.lp_holders?.length) {
+      const locked = g.lp_holders.reduce((a, h) => a + Number(h.percent || 0), 0);
+      flag(rep, { id: "liquidity", severity: locked > 0.9 ? "pass" : locked > 0.5 ? "warn" : "fail", evidence: `LP ${(locked * 100).toFixed(1)}% locked/burned.`, source: "goplus" });
+    }
+    if (String(g.is_open_source) === "0") flag(rep, { id: "sourcify", severity: "warn", evidence: "Contract is not verified.", source: "goplus" });
+    if (String(g.can_take_back_ownership) === "1") flag(rep, { id: "mint_auth", severity: "fail", evidence: "Renounced owner can reclaim ownership.", source: "goplus" });
+  }
+  if (src.status === "fulfilled" && src.value?.files) {
+    const files = {};
+    for (const [k, v] of Object.entries(src.value.files)) if (v?.content) files[k] = v.content;
+    rep.sources_ok.push("sourcify");
+    for (const f of scanSource(files).slice(0, 3))
+      flag(rep, { id: "sourcify", severity: f.level === "fail" ? "fail" : f.level === "warn" ? "warn" : "info", evidence: `${f.why.split(".")[0]} (${f.file}:${f.line}).`, source: "source scan" });
+  } else if (src.status === "fulfilled" && src.value?.notVerified) {
+    rep.sources_ok.push("sourcify");
+    flag(rep, { id: "sourcify", severity: "warn", evidence: "Source code not verified.", source: "sourcify" });
+  }
+}
+
+async function solanaEnrich(address, rep) {
+  rep.sources_ok.push("holders");
+  try {
+    const largest = await rpcCall.sol("getTokenLargestAccounts", [address, { commitment: "confirmed" }]);
+    const supply = Number((await rpcCall.sol("getTokenSupply", [address]))?.result?.value?.uiAmountString || 0);
+    const accs = (largest?.result?.value || []).slice(0, 10);
+    const top = accs.reduce((a, x) => a + Number(x.uiAmountString || 0), 0);
+    if (supply && accs.length)
+      flag(rep, { id: "holders", severity: top / supply > 0.8 ? "fail" : top / supply > 0.5 ? "warn" : "pass", evidence: `Top ${accs.length} hold ${((top / supply) * 100).toFixed(1)}% (pool included).`, source: "solana rpc" });
+  } catch (e) {
+    flag(rep, { id: "holders", severity: "unknown", evidence: `Holder read failed (${e.message}).`, source: "solana rpc" });
+  }
+}
+
+export async function enrich(chain, address, rep) {
+  try {
+    if (chain === "solana") await solanaEnrich(address, rep);
+    else await evmEnrich(address, rep);
+  } catch (e) {
+    flag(rep, { id: "holders", severity: "unknown", evidence: `Enrichment failed (${e.message}).`, source: "error" });
+  }
+  const answered = [...new Set(rep.flags.filter((f) => f.severity !== "unknown").map((f) => f.id))];
+  rep.confidence = confidence([...new Set(rep.sources_ok)], answered);
+  return seal(rep);
 }
 
 export async function check(chain, address) {
