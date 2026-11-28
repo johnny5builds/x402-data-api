@@ -26,6 +26,12 @@ const FACILITATOR = process.env.FACILITATOR_URL || "https://x402.org/facilitator
 const app = express();
 app.use(express.json());
 app.set("trust proxy", true);
+// behind the edge proxy, adopt the public host so challenge resource URLs are the durable one
+app.use((req, _res, next) => {
+  const fh = req.headers["x-public-host"] || req.headers["x-forwarded-host"];
+  if (fh) req.headers.host = fh.split(",")[0].trim();
+  next();
+});
 app.disable("x-powered-by");
 
 // ---- catalogue: price in USD strings, one entry per SKU

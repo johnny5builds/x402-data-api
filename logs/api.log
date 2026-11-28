@@ -28,3 +28,31 @@ x402 api on :8800 paid=true
 x402 api on :8800 paid=true
 [x402] extension responses: {"bazaar":{"status":"rejected","rejectedReason":"resource_host_ephemeral"}}
 [x402] extension responses: {"bazaar":{"status":"rejected","rejectedReason":"resource_host_ephemeral"}}
+x402 api on :8800 paid=true
+[x402] extension responses: {"bazaar":{"status":"rejected","rejectedReason":"resource_host_ephemeral"}}
+[x402] extension responses: {"bazaar":{"status":"rejected","rejectedReason":"resource_host_ephemeral"}}
+x402 api on :8800 paid=true
+[x402] extension responses: {"bazaar":{"status":"rejected","rejectedReason":"resource_host_ephemeral"}}
+[x402] extension responses: {"bazaar":{"status":"rejected","rejectedReason":"resource_host_ephemeral"}}
+x402 api on :8800 paid=true
+x402 api on :8800 paid=true
+x402 api on :8800 paid=true
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[TypeError: fetch failed] {
+  [cause]: Error: Client network socket disconnected before secure TLS connection was established
+      at TLSSocket.onConnectEnd (node:internal/tls/wrap:1799:19)
+      at TLSSocket.emit (node:events:521:24)
+      at endReadableNT (node:internal/streams/readable:1744:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:90:21) {
+    code: 'ECONNRESET',
+    path: undefined,
+    host: 'lite-api.jup.ag',
+    port: 443,
+    localAddress: null
+  }
+}
