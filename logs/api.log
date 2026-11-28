@@ -99,3 +99,9 @@ x402 api on :8800 paid=true
 [x402] extension responses: {"bazaar":{"status":"processing"}}
 [x402] extension responses: {"bazaar":{"status":"processing"}}
 [x402] extension responses: {"bazaar":{"status":"processing"}}
+x402 api on :8800 paid=true
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+x402 api on :8800 paid=true
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}

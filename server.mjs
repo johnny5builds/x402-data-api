@@ -14,6 +14,7 @@ import { emptyReport, seal } from "./contract.mjs";
 import { declareDiscoveryExtension } from "@x402/extensions/bazaar";
 import { createAuthHeaders } from "./cdp-auth.mjs";
 import { explain } from "./decode.mjs";
+import { scan } from "./approvals.mjs";
 
 const PORT = Number(process.env.PORT || 8799);
 const PAY = { evm: process.env.PAY_TO_EVM, sol: process.env.PAY_TO_SOL };
@@ -39,6 +40,7 @@ app.disable("x-powered-by");
 // ---- catalogue: price in USD strings, one entry per SKU
 const ROUTES = {
   "GET /v1/token-check/:chain/:address": { price: "$0.02", desc: "Scam verdict for a token: mint/freeze authority, honeypot sim, taxes, renounce, holders. Solana + EVM." },
+  "GET /v1/approvals": { price: "$0.02", desc: "Outstanding ERC-20 allowances for a wallet with risk verdict and ready-to-send revoke calldata. ?address=0x…" },
   "GET /v1/decode": { price: "$0.01", desc: "Decode EVM calldata to a plain-English intent: selector, signature, typed args, unlimited-approval flag. ?data=0x…" },
   "GET /v1/quote": { price: "$0.01", desc: "Real swap quote with fees and price impact. ?in=<mint>&out=<mint>&amount=<raw>&chain=solana" },
   "GET /v1/risk": { price: "$0.03", desc: "Composite 0-100 risk score from safety + market data, with the reasons ranked." },
@@ -103,6 +105,12 @@ const DISCOVERY = {
       required: ["in", "out", "amount"],
     },
     output: { example: { in: "<mint>", out: "<mint>", amount_in: "1000000", amount_out: "4200", price_impact_pct: 0.4 } },
+  }),
+  "GET /v1/approvals": declareDiscoveryExtension({
+    method: "GET",
+    input: { address: "0xe69c7ECf92E14307CCaA36cCC55C906eD4009D79" },
+    inputSchema: { properties: { address: { type: "string", description: "0x wallet address" }, spenders: { type: "string", description: "optional comma-separated extra spenders" } }, required: ["address"] },
+    output: { example: { verdict: "REVOKE_SOME", findings: [{ token: "0x…", spender: "0x…", unlimited: true, risk: "high", revoke: { to: "0x…", data: "0x095ea7b3…" } }] } },
   }),
   "GET /v1/decode": declareDiscoveryExtension({
     method: "GET",
@@ -305,6 +313,17 @@ app.get("/v1/liquidity", async (q, s) => {
   const ref = chain === "solana" ? address : `${chain}:${address}`;
   const rep = await checkToken(ref, deps, { minLiquidityUsd: 0, maxTaxPct: 100, maxTop10Pct: 100 });
   s.json({ ref, liquidity: rep.checks.filter((c) => /liquidity|sells|age|market/i.test(c.label)).map(({ label, status, detail, source }) => ({ label, status, detail, source })) });
+});
+
+app.get("/v1/approvals", async (q, s) => {
+  const address = String(q.query.address || "").trim();
+  if (!/^0x[0-9a-fA-F]{40}$/.test(address)) return s.status(400).json({ error: "address (0x + 40 hex) required" });
+  const extra = String(q.query.spenders || "").split(",").filter(Boolean).slice(0, 200);
+  try {
+    s.json(await scan(address, extra));
+  } catch (e) {
+    s.status(503).json({ error: "scan failed upstream", detail: String(e.message).slice(0, 120) });
+  }
 });
 
 app.get("/v1/decode", async (q, s) => {

@@ -22,6 +22,8 @@ Discovery for agents: `/.well-known/x402`, `/.well-known/agents.json`, `/openapi
 | `GET /v1/quote?in=&out=&amount=` | $0.01 | Real Jupiter route with fees and price impact |
 | `GET /v1/holders/:chain/:address` | $0.02 | Holder concentration, pools/locks excluded, creator bag |
 | `GET /v1/liquidity/:chain/:address` | $0.015 | Pool depth, buys vs sells, liquidity/market-cap, age |
+| `GET /v1/decode?data=` | $0.01 | Calldata decoded to intent, typed args, unlimited-approval flag |
+| `GET /v1/approvals?address=` | $0.02 | Outstanding allowances, risk verdict, revoke calldata (Polygon) |
 
 `chain` is `solana`, `ethereum`, `bsc` or `base`. EVM refs use `chain:0x…`.
 
