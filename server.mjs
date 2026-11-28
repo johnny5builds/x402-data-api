@@ -11,6 +11,7 @@ import * as cache from "./cache.mjs";
 import { budget } from "./limits.mjs";
 import { enrich } from "./sources.mjs";
 import { emptyReport, seal } from "./contract.mjs";
+import { declareDiscoveryExtension } from "@x402/extensions/bazaar";
 
 const PORT = Number(process.env.PORT || 8799);
 const PAY = { evm: process.env.PAY_TO_EVM, sol: process.env.PAY_TO_SOL };
@@ -37,19 +38,77 @@ const ROUTES = {
   "GET /v1/liquidity": { price: "$0.015", desc: "Pool depth and honeypot tells by ?ref=chain:address." },
 };
 
-const accepts = (price, desc) => ({
+// Bazaar discovery metadata: agents read this to build a call before paying.
+const CHAIN_ENUM = ["solana", "base", "bsc"];
+const REPORT_EXAMPLE = {
+  verdict: "SAFE", score: 100, confidence: 1,
+  flags: [{ id: "mint_auth", severity: "pass", evidence: "mint authority revoked", source: "goplus" }],
+  block: 331200000, partial: false, sources_pending: [],
+};
+const addr = { type: "string", description: "Token contract or mint address." };
+const chainP = { type: "string", enum: CHAIN_ENUM, description: "Chain: solana, base or bsc." };
+const refQ = { type: "string", description: "Token as chain:address, e.g. solana:<mint>." };
+
+const DISCOVERY = {
+  "GET /v1/token-check/:chain/:address": declareDiscoveryExtension({
+    method: "GET", pathParams: { chain: "solana", address: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" }, pathParamsSchema: { properties: { chain: chainP, address: addr }, required: ["chain", "address"] },
+    output: { example: REPORT_EXAMPLE },
+  }),
+  "GET /v1/token-check": declareDiscoveryExtension({
+    method: "GET", input: { ref: "solana:DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" }, inputSchema: { properties: { ref: refQ }, required: ["ref"] }, output: { example: REPORT_EXAMPLE },
+  }),
+  "GET /v1/risk": declareDiscoveryExtension({
+    method: "GET", input: { ref: "solana:DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" },
+    inputSchema: { properties: { ref: refQ }, required: ["ref"] },
+    output: { example: { ref: "solana:<mint>", risk: 12, reasons: [{ label: "top10 concentration", detail: "62% in 10 wallets" }] } },
+  }),
+  "GET /v1/holders/:chain/:address": declareDiscoveryExtension({
+    method: "GET", pathParams: { chain: "solana", address: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" }, pathParamsSchema: { properties: { chain: chainP, address: addr }, required: ["chain", "address"] },
+    output: { example: { holders: [{ label: "top10 share", status: "warn", detail: "62%", source: "helius" }] } },
+  }),
+  "GET /v1/holders": declareDiscoveryExtension({
+    method: "GET", input: { ref: "solana:DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" },
+    inputSchema: { properties: { ref: refQ }, required: ["ref"] },
+    output: { example: { holders: [] } },
+  }),
+  "GET /v1/liquidity/:chain/:address": declareDiscoveryExtension({
+    method: "GET", pathParams: { chain: "solana", address: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" }, pathParamsSchema: { properties: { chain: chainP, address: addr }, required: ["chain", "address"] },
+    output: { example: { liquidity: [{ label: "pool depth", status: "pass", detail: "$412k" }] } },
+  }),
+  "GET /v1/liquidity": declareDiscoveryExtension({
+    method: "GET", input: { ref: "solana:DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263" },
+    inputSchema: { properties: { ref: refQ }, required: ["ref"] }, output: { example: { liquidity: [] } },
+  }),
+  "GET /v1/quote": declareDiscoveryExtension({
+    method: "GET",
+    input: { in: "So11111111111111111111111111111111111111112", out: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", amount: "100000000", chain: "solana" },
+    inputSchema: {
+      properties: {
+        in: { type: "string", description: "Input mint." },
+        out: { type: "string", description: "Output mint." },
+        amount: { type: "string", description: "Input amount in raw units." },
+        chain: chainP,
+      },
+      required: ["in", "out", "amount"],
+    },
+    output: { example: { in: "<mint>", out: "<mint>", amount_in: "1000000", amount_out: "4200", price_impact_pct: 0.4 } },
+  }),
+};
+
+const accepts = (price, desc, key) => ({
   description: desc,
   accepts: [
     PAY.evm && { scheme: "exact", price, network: NET.evm, payTo: PAY.evm },
     PAY.sol && { scheme: "exact", price, network: NET.sol, payTo: PAY.sol },
   ].filter(Boolean),
+  ...(DISCOVERY[key] ? { extensions: DISCOVERY[key] } : {}),
 });
 
 if (PAY.evm || PAY.sol) {
   const rs = new x402ResourceServer(new HTTPFacilitatorClient({ url: FACILITATOR }));
   if (PAY.evm) rs.register(NET.evm, new ExactEvmScheme());
   if (PAY.sol) rs.register(NET.sol, new ExactSvmScheme());
-  const cfg = Object.fromEntries(Object.entries(ROUTES).map(([k, v]) => [k, accepts(v.price, v.desc)]));
+  const cfg = Object.fromEntries(Object.entries(ROUTES).map(([k, v]) => [k, accepts(v.price, v.desc, k)]));
   app.use(paymentMiddleware(cfg, rs));
 }
 
