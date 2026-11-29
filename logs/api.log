@@ -167,3 +167,189 @@ x402 api on :8800 paid=true
 [x402] extension responses: {"bazaar":{"status":"processing"}}
 [x402] extension responses: {"bazaar":{"status":"processing"}}
 [warm] 200 11532ms 0x6FD849 /v1/token-check/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 14919ms 0x633125 /v1/risk/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 2374ms 0x8391c2 /v1/holders/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 2646ms 0xF920aB /v1/liquidity/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 3896ms 0xC6fC06 /v1/approvals?address=0x4c4A393aD2194285154bFCF8348c28941CA690DD | 200 3476ms 0x076AAa /v1/decode?data=0x095ea7b3000000000000000000000000a5e0829caced8ffdd4de3c43696c57f7d7a678ff0000000000000000000000000000000000000000000000000000000000000000 | 200 3610ms 0x6FD849 /v1/quote?in=So11111111111111111111111111111111111111112&out=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=100000000
+x402 api on :8800 paid=true
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {}
+[x402] extension responses: {}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[warm] 200 10935ms 0x633125 /v1/token-check/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 18994ms 0x8391c2 /v1/risk/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 2408ms 0xF920aB /v1/holders/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 3767ms 0xC6fC06 /v1/liquidity/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 4351ms 0x076AAa /v1/approvals?address=0x4c4A393aD2194285154bFCF8348c28941CA690DD | 200 3466ms 0x6FD849 /v1/decode?data=0x095ea7b3000000000000000000000000a5e0829caced8ffdd4de3c43696c57f7d7a678ff0000000000000000000000000000000000000000000000000000000000000000 | 200 3848ms 0x633125 /v1/quote?in=So11111111111111111111111111111111111111112&out=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=100000000
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {}
+[x402] extension responses: {}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[warm] 200 5958ms 0x8391c2 /v1/token-check/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 22673ms 0xF920aB /v1/risk/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 3087ms 0xC6fC06 /v1/holders/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 2642ms 0x076AAa /v1/liquidity/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 4081ms 0x6FD849 /v1/approvals?address=0x4c4A393aD2194285154bFCF8348c28941CA690DD | 200 2700ms 0x633125 /v1/decode?data=0x095ea7b3000000000000000000000000a5e0829caced8ffdd4de3c43696c57f7d7a678ff0000000000000000000000000000000000000000000000000000000000000000 | 200 3735ms 0x8391c2 /v1/quote?in=So11111111111111111111111111111111111111112&out=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=100000000
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {}
+[x402] extension responses: {}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[warm] 200 12144ms 0xF920aB /v1/token-check/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 36669ms 0xC6fC06 /v1/risk/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 2320ms 0x076AAa /v1/holders/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 2514ms 0x6FD849 /v1/liquidity/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 4111ms 0x633125 /v1/approvals?address=0x4c4A393aD2194285154bFCF8348c28941CA690DD | 200 2575ms 0x8391c2 /v1/decode?data=0x095ea7b3000000000000000000000000a5e0829caced8ffdd4de3c43696c57f7d7a678ff0000000000000000000000000000000000000000000000000000000000000000 | 200 4050ms 0xF920aB /v1/quote?in=So11111111111111111111111111111111111111112&out=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=100000000
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {}
+[x402] extension responses: {}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[warm] 200 5273ms 0xC6fC06 /v1/token-check/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 12392ms 0x076AAa /v1/risk/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 2599ms 0x6FD849 /v1/holders/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 2348ms 0x633125 /v1/liquidity/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 4493ms 0x8391c2 /v1/approvals?address=0x4c4A393aD2194285154bFCF8348c28941CA690DD | 200 2702ms 0xF920aB /v1/decode?data=0x095ea7b3000000000000000000000000a5e0829caced8ffdd4de3c43696c57f7d7a678ff0000000000000000000000000000000000000000000000000000000000000000 | 200 3728ms 0xC6fC06 /v1/quote?in=So11111111111111111111111111111111111111112&out=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=100000000
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {}
+[x402] extension responses: {}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[warm] 200 5393ms 0x076AAa /v1/token-check/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 14235ms 0x6FD849 /v1/risk/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 2770ms 0x633125 /v1/holders/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 2850ms 0x8391c2 /v1/liquidity/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 3931ms 0xF920aB /v1/approvals?address=0x4c4A393aD2194285154bFCF8348c28941CA690DD | 200 2572ms 0xC6fC06 /v1/decode?data=0x095ea7b3000000000000000000000000a5e0829caced8ffdd4de3c43696c57f7d7a678ff0000000000000000000000000000000000000000000000000000000000000000 | 200 3442ms 0x076AAa /v1/quote?in=So11111111111111111111111111111111111111112&out=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=100000000
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {}
+[x402] extension responses: {}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[warm] 200 13739ms 0x6FD849 /v1/token-check/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 11105ms 0x633125 /v1/risk/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 2901ms 0x8391c2 /v1/holders/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 2562ms 0xF920aB /v1/liquidity/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 4042ms 0xC6fC06 /v1/approvals?address=0x4c4A393aD2194285154bFCF8348c28941CA690DD | 200 2493ms 0x076AAa /v1/decode?data=0x095ea7b3000000000000000000000000a5e0829caced8ffdd4de3c43696c57f7d7a678ff0000000000000000000000000000000000000000000000000000000000000000 | 200 3319ms 0x6FD849 /v1/quote?in=So11111111111111111111111111111111111111112&out=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=100000000
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {}
+[x402] extension responses: {}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[warm] 200 7598ms 0x633125 /v1/token-check/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 11673ms 0x8391c2 /v1/risk/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 4049ms 0xF920aB /v1/holders/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 2842ms 0xC6fC06 /v1/liquidity/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 4055ms 0x076AAa /v1/approvals?address=0x4c4A393aD2194285154bFCF8348c28941CA690DD | 200 2739ms 0x6FD849 /v1/decode?data=0x095ea7b3000000000000000000000000a5e0829caced8ffdd4de3c43696c57f7d7a678ff0000000000000000000000000000000000000000000000000000000000000000 | 200 3433ms 0x633125 /v1/quote?in=So11111111111111111111111111111111111111112&out=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=100000000
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {}
+[x402] extension responses: {}
+[x402] extension responses: {}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[warm] 200 12276ms 0x8391c2 /v1/token-check/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | ERR fetch failed /v1/risk/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 5360ms 0xC6fC06 /v1/holders/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 3030ms 0x076AAa /v1/liquidity/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 3995ms 0x6FD849 /v1/approvals?address=0x4c4A393aD2194285154bFCF8348c28941CA690DD | 200 3599ms 0x633125 /v1/decode?data=0x095ea7b3000000000000000000000000a5e0829caced8ffdd4de3c43696c57f7d7a678ff0000000000000000000000000000000000000000000000000000000000000000 | 200 3645ms 0x8391c2 /v1/quote?in=So11111111111111111111111111111111111111112&out=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=100000000
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {}
+[x402] extension responses: {}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[warm] 200 5844ms 0xF920aB /v1/token-check/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 14175ms 0xC6fC06 /v1/risk/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 2615ms 0x076AAa /v1/holders/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 2450ms 0x6FD849 /v1/liquidity/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 4054ms 0x633125 /v1/approvals?address=0x4c4A393aD2194285154bFCF8348c28941CA690DD | 200 2488ms 0x8391c2 /v1/decode?data=0x095ea7b3000000000000000000000000a5e0829caced8ffdd4de3c43696c57f7d7a678ff0000000000000000000000000000000000000000000000000000000000000000 | 200 3837ms 0xF920aB /v1/quote?in=So11111111111111111111111111111111111111112&out=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=100000000
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {}
+[x402] extension responses: {}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[warm] 200 11340ms 0xC6fC06 /v1/token-check/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 18516ms 0x076AAa /v1/risk/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 2538ms 0x6FD849 /v1/holders/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 2780ms 0x633125 /v1/liquidity/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 4232ms 0x8391c2 /v1/approvals?address=0x4c4A393aD2194285154bFCF8348c28941CA690DD | 200 2543ms 0xF920aB /v1/decode?data=0x095ea7b3000000000000000000000000a5e0829caced8ffdd4de3c43696c57f7d7a678ff0000000000000000000000000000000000000000000000000000000000000000 | 200 3680ms 0xC6fC06 /v1/quote?in=So11111111111111111111111111111111111111112&out=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=100000000
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {}
+[x402] extension responses: {}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[warm] 200 5960ms 0x076AAa /v1/token-check/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 15409ms 0x6FD849 /v1/risk/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 2660ms 0x633125 /v1/holders/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 2650ms 0x8391c2 /v1/liquidity/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 6139ms 0xF920aB /v1/approvals?address=0x4c4A393aD2194285154bFCF8348c28941CA690DD | 200 2589ms 0xC6fC06 /v1/decode?data=0x095ea7b3000000000000000000000000a5e0829caced8ffdd4de3c43696c57f7d7a678ff0000000000000000000000000000000000000000000000000000000000000000 | 200 3757ms 0x076AAa /v1/quote?in=So11111111111111111111111111111111111111112&out=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=100000000
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {}
+[x402] extension responses: {}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[x402] extension responses: {"bazaar":{"status":"processing"}}
+[warm] 200 11583ms 0x6FD849 /v1/token-check/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 19910ms 0x633125 /v1/risk/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | 200 2679ms 0x8391c2 /v1/holders/solana/JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN | skip 0xF920aB low | 200 4043ms 0xC6fC06 /v1/approvals?address=0x4c4A393aD2194285154bFCF8348c28941CA690DD | 200 2723ms 0x076AAa /v1/decode?data=0x095ea7b3000000000000000000000000a5e0829caced8ffdd4de3c43696c57f7d7a678ff0000000000000000000000000000000000000000000000000000000000000000 | 200 4045ms 0x6FD849 /v1/quote?in=So11111111111111111111111111111111111111112&out=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=100000000
+[warm] skip 0x633125 low | skip 0x8391c2 low | skip 0xF920aB low | skip 0xC6fC06 low | skip 0x076AAa low | skip 0x6FD849 low | skip 0x633125 low
+[warm] skip 0x8391c2 low | skip 0xF920aB low | skip 0xC6fC06 low | skip 0x076AAa low | skip 0x6FD849 low | skip 0x633125 low | skip 0x8391c2 low
+[warm] skip 0xF920aB low | skip 0xC6fC06 low | skip 0x076AAa low | skip 0x6FD849 low | skip 0x633125 low | skip 0x8391c2 low | skip 0xF920aB low
+[warm] skip 0xC6fC06 low | skip 0x076AAa low | skip 0x6FD849 low | skip 0x633125 low | skip 0x8391c2 low | skip 0xF920aB low | skip 0xC6fC06 low

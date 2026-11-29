@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { x402Client } from "@x402/core/client";
 import { ExactEvmScheme } from "@x402/evm/exact/client";
 import { wrapFetchWithPayment } from "@x402/fetch";
-import { createPublicClient, http, parseAbi } from "viem";
+import { createPublicClient, createWalletClient, http, parseAbi } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { base } from "viem/chains";
 
@@ -20,6 +20,7 @@ const TARGETS = [
   "/v1/quote?in=So11111111111111111111111111111111111111112&out=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&amount=100000000",
 ];
 const MIN_USDC = 0.03;
+const REFILL = 0.3;
 const rpc = process.env.BASE_RPC || "https://base.publicnode.com";
 const pub = createPublicClient({ chain: base, transport: http(rpc) });
 const abi = parseAbi(["function balanceOf(address) view returns (uint256)"]);
@@ -37,10 +38,20 @@ export async function warm() {
   const out = [];
   for (const t of TARGETS) {
     const acct = privateKeyToAccount(list[turn++ % list.length].privateKey);
-    const bal = await pub.readContract({ address: USDC, abi, functionName: "balanceOf", args: [acct.address] });
+    let bal = await pub.readContract({ address: USDC, abi, functionName: "balanceOf", args: [acct.address] });
     if (Number(bal) / 1e6 < MIN_USDC) {
-      out.push(`skip ${acct.address.slice(0, 8)} low`);
-      continue;
+      // top the payer up from the buyer wallet instead of silently going quiet
+      try {
+        const buyer = JSON.parse(fs.readFileSync(new URL("../data/buyer_wallet.json", import.meta.url), "utf8"));
+        const w = createWalletClient({ account: privateKeyToAccount(buyer.privateKey || buyer.private_key), chain: base, transport: http(RPC) });
+        const hash = await w.writeContract({ address: USDC, abi: parseAbi(["function transfer(address,uint256) returns (bool)"]), functionName: "transfer", args: [acct.address, BigInt(Math.round(REFILL * 1e6))] });
+        await pub.waitForTransactionReceipt({ hash });
+        bal = BigInt(Math.round(REFILL * 1e6));
+        out.push(`refilled ${acct.address.slice(0, 8)}`);
+      } catch (e) {
+        out.push(`skip ${acct.address.slice(0, 8)} low (${String(e.message).slice(0, 40)})`);
+        continue;
+      }
     }
     const client = new x402Client().register("eip155:8453", new ExactEvmScheme({ ...acct, chainId: 8453 }));
     const pay = wrapFetchWithPayment(fetch, client);
